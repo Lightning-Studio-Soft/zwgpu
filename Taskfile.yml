@@ -6,19 +6,34 @@ tasks:
       - go-task --list
 
   build:
-    desc: Build the package
+    desc: Compile the binding for the host target (translate-c + smoke test, no link)
     cmds:
       - zig build
 
-  clean:
-    desc: Remove build artifacts
+  test:
+    desc: Build and run the wgpu-native smoke test (instance + adapter)
     cmds:
-      - rm -rf zig-out .zig-cache zig-cache
+      - zig build test
+
+  check-cross:
+    desc: Compile the binding for every supported target (no link, no target SDK needed)
+    cmds:
+      - zig build -Dtarget=x86_64-windows-gnu
+      - zig build -Dtarget=x86_64-windows-msvc
+      - zig build -Dtarget=x86_64-linux-gnu
+      - zig build -Dtarget=aarch64-linux-gnu
+      - zig build -Dtarget=x86_64-macos
+      - zig build -Dtarget=aarch64-macos
+
+  clean:
+    desc: Remove build artifacts and fetched packages
+    cmds:
+      - rm -rf zig-out .zig-cache zig-cache zig-pkg
 
   fmt:
     desc: Format source files
     cmds:
-      - zig fmt build.zig
+      - zig fmt build.zig build.zig.zon src
 
   tag:
     desc: "Compute next version, generate changelog, tag, and push"

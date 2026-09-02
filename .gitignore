@@ -2,3 +2,6 @@
 zig-out/
 .zig-cache/
 zig-cache/
+
+# Fetched packages (Zig master unpacks dependencies into the project)
+zig-pkg/

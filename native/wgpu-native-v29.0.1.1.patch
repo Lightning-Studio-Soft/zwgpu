@@ -1,0 +1,24 @@
+wgpu-native is built with the repaired wgpu-hal beside it in place of the one from crates.io. Everything else stays
+as upstream's Cargo.lock has it: the build runs with `--locked`.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -133,3 +133,7 @@
+ 
+ [build-dependencies]
+ bindgen = "0.72"
++
++# wgpu-hal with one repair: zwgpu, native/README.md.
++[patch.crates-io]
++wgpu-hal = { path = "../wgpu-hal" }
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1108,8 +1108,6 @@
+ [[package]]
+ name = "wgpu-hal"
+ version = "29.0.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "31f8e1a9e7a8512f276f7c62e018c7fa8d60954303fed2e5750114332049193f"
+ dependencies = [
+  "android_system_properties",
+  "arrayvec",

@@ -1,0 +1,8 @@
+This is wgpu-native v29.0.1.1 (https://github.com/gfx-rs/wgpu-native), built by Lightning Studio LLC with one file
+changed: in wgpu-hal 29.0.3, src/vulkan/swapchain/native.rs, a graphics card that is busy for more than a second counts as
+busy, not as lost. They are two of wgpu's own repairs, from April and December 2026 (gfx-rs/wgpu, commit 02e00a1f4d and
+pull request 11000), put onto this version.
+
+The patch, the build and its log: https://github.com/Lightning-Studio-Soft/zwgpu, folder `native`.
+wgpu-native and wgpu-hal are offered under the MIT or the Apache-2.0 licence, whose texts are beside this file. So are the
+changes.

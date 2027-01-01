@@ -1,15 +1,16 @@
 .{
     .fingerprint = 0xc160b6b6304d7b78,
     .name = .zwgpu,
-    .version = "0.2.0",
+    .version = "0.2.1",
     .minimum_zig_version = "0.17.0-dev.1963+e00c6c439",
     .dependencies = .{
-        // Prebuilt wgpu-native v29.0.1.1 release archives
+        // Prebuilt wgpu-native v29.0.1.1 archives. Windows gnu and Linux, both x86_64, are our own builds of it, in
+        // which a busy graphics card counts as busy and not as lost (native/README.md); the others are upstream's
         // (https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1).
         // All lazy: build.zig fetches only the one matching the build target.
         .wgpu_windows_x86_64_gnu = .{
-            .url = "https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-windows-x86_64-gnu-release.zip",
-            .hash = "N-V-__8AAIV6GgPzrhI9UgYVJuTvVgZIm4n3bPc6dMAOpPYl",
+            .url = "https://github.com/Lightning-Studio-Soft/zwgpu/releases/download/wgpu-native-v29.0.1.1-1/wgpu-windows-x86_64-gnu-release.zip",
+            .hash = "N-V-__8AAD3_GQNMIvb1dm2alTi8cpfZ2m1Pi9x3KnsbaB1Q",
             .lazy = true,
         },
         .wgpu_windows_x86_64_msvc = .{
@@ -23,8 +24,8 @@
             .lazy = true,
         },
         .wgpu_linux_x86_64 = .{
-            .url = "https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip",
-            .hash = "N-V-__8AAAVLrgM9jWFLs7n4rHyodpjIYxtBBE1No8nK0pRz",
+            .url = "https://github.com/Lightning-Studio-Soft/zwgpu/releases/download/wgpu-native-v29.0.1.1-1/wgpu-linux-x86_64-release.zip",
+            .hash = "N-V-__8AAK62rgNX344rwvnaOosVk4j2Vq3xSSqyF7Aymtnt",
             .lazy = true,
         },
         .wgpu_linux_aarch64 = .{
@@ -48,6 +49,7 @@
         "build.zig",
         "build.zig.zon",
         "include",
+        "native",
         "src",
         "CHANGELOG.md",
         "Taskfile.yml",

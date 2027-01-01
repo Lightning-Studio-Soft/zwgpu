@@ -1,3 +1,13 @@
+## [0.2.1] - 2027-01-01
+
+### 🐛 Bug Fixes
+
+- A graphics card that is busy for more than a second no longer ends the program: on x86_64 Windows (gnu) and x86_64
+  Linux `wgpuSurfaceGetCurrentTexture` says `Timeout`, and the program asks again. These two are now our own builds of
+  wgpu-native v29.0.1.1 with wgpu's two later repairs put onto it, made on GitHub from the upstream tag
+  (`native/README.md`). The functions, the headers and the oldest glibc (2.28) are the same as upstream's. The other
+  five archives are still upstream's.
+
 ## [0.2.0] - 2026-09-02
 
 ### 🚀 Features

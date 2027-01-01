@@ -1,0 +1,2 @@
+# The repair is applied, and the scripts run, on Windows too: their lines end the same way everywhere.
+native/** text eol=lf

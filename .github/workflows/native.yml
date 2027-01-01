@@ -1,0 +1,84 @@
+name: wgpu-native
+
+# Builds our own wgpu-native for Linux and Windows and says what is different from upstream's (native/README.md). It
+# publishes nothing: a person makes the release from a run's archives after reading the comparison.
+on:
+  push:
+    paths: ["native/**", ".gitattributes", ".github/workflows/native.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-latest }
+          - { name: windows-x86_64-gnu, os: windows-latest }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The sources, checked and with the repair
+        run: bash native/prepare.sh "$RUNNER_TEMP/native"
+      - name: Build
+        run: bash native/build.sh ${{ matrix.name }} "$RUNNER_TEMP/native"
+      # The version a program is told, by the library itself.
+      - name: wgpuGetVersion
+        run: |
+          cd "$RUNNER_TEMP/native/out"
+          if [ "$RUNNER_OS" = Windows ]; then 7z x -ounpacked ./*.zip > /dev/null; else unzip -q ./*.zip -d unpacked; fi
+          printf '#include <stdio.h>\n#include <webgpu/wgpu.h>\nint main(void) { uint32_t v = wgpuGetVersion(); printf("%%u.%%u.%%u.%%u\\n", v >> 24, v >> 16 & 255, v >> 8 & 255, v & 255); return 0; }\n' > version.c
+          if [ "$RUNNER_OS" = Windows ]; then
+            x86_64-w64-mingw32-gcc -Iunpacked/include version.c unpacked/lib/wgpu_native.dll -o unpacked/lib/version.exe
+            said="$(unpacked/lib/version.exe | tr -d '\r')"
+          else
+            gcc -Iunpacked/include version.c unpacked/lib/libwgpu_native.a -lm -ldl -lpthread -o version
+            said="$(./version)"
+          fi
+          echo "wgpuGetVersion: $said" | tee -a "$GITHUB_STEP_SUMMARY"
+          . "$GITHUB_WORKSPACE/native/versions.sh"; [ "v$said" = "$WGPU_NATIVE_VERSION" ]
+          sha256sum ./*.zip | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wgpu-${{ matrix.name }}
+          path: ${{ runner.temp }}/native/out/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  compare:
+    name: compared with upstream's
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/ours
+          merge-multiple: true
+      - run: sudo apt-get update -q && sudo apt-get install -q -y binutils-mingw-w64-x86-64
+      - name: Compare
+        run: |
+          set -o pipefail
+          bash native/compare.sh "$RUNNER_TEMP/ours" 2>&1 | tee comparison.md
+        shell: bash
+      - if: always()
+        run: cat comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison
+          path: comparison.md
+          retention-days: 30
